@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZLYNE — Premium Rides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0c1120;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --gold: #f0c040;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --glow: rgba(59,130,246,0.35);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* ── Cursor glow ── */
+  .cursor-glow {
+    position: fixed;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: left 0.15s ease, top 0.15s ease;
+    z-index: 1;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 5%;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: rgba(5,8,16,0.7);
+    animation: slideDown 0.8s ease forwards;
+  }
+
+  @keyframes slideDown {
+    from { transform: translateY(-100%); opacity: 0; }
+    to   { transform: translateY(0);     opacity: 1; }
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 0.7rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 1rem;
+    box-shadow: 0 0 16px var(--glow);
+  }
+
+  .nav-links {
+    display: flex; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.6rem;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 0 20px var(--glow);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .nav-cta:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(59,130,246,0.55);
+  }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: 0.3s; }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 5% 4rem;
+    overflow: hidden;
+  }
+
+  /* animated grid lines */
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPan 25s linear infinite;
+  }
+  @keyframes gridPan {
+    0%   { background-position: 0 0; }
+    100% { background-position: 60px 60px; }
+  }
+
+  /* radial glow behind hero */
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 65%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    from { opacity: 0.7; transform: translate(-50%, -50%) scale(0.95); }
+    to   { opacity: 1;   transform: translate(-50%, -50%) scale(1.05); }
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 50px;
+    padding: 0.35rem 1rem;
+    font-size: 0.78rem;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent2);
+    letter-spacing: 0.08em;
+    margin-bottom: 2rem;
+    animation: fadeUp 1s 0.3s both;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 13vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 0.03em;
+    animation: fadeUp 1s 0.5s both;
+  }
+
+  .hero-title span {
+    display: block;
+    background: linear-gradient(135deg, #fff 30%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-title .accent-line {
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    max-width: 520px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin: 1.8rem auto 2.8rem;
+    animation: fadeUp 1s 0.7s both;
+  }
+
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    animation: fadeUp 1s 0.9s both;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border: none;
+    padding: 0.9rem 2.4rem;
+    border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 0 30px var(--glow);
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.18));
+    transition: opacity 0.3s;
+    opacity: 0;
+  }
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 45px rgba(59,130,246,0.6); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 0.9rem 2.4rem;
+    border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s, transform 0.25s, background 0.3s;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.1);
+    transform: translateY(-3px);
+  }
+
+  /* floating phone mockup */
+  .phone-mockup {
+    position: relative; z-index: 2;
+    margin-top: 5rem;
+    animation: floatPhone 5s ease-in-out infinite, fadeUp 1.2s 1.1s both;
+    width: min(360px, 80vw);
+  }
+  @keyframes floatPhone {
+    0%,100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-18px) rotate(-4deg); }
+  }
+
+  .phone-frame {
+    background: #101828;
+    border-radius: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 60px rgba(59,130,246,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+    overflow: hidden;
+    aspect-ratio: 9/19;
+    width: 100%;
+    position: relative;
+  }
+
+  .phone-inner {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #0d1a2e 0%, #050810 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 1.2rem 1rem;
+    gap: 0.6rem;
+  }
+
+  .phone-statusbar {
+    width: 100%; display: flex; justify-content: space-between;
+    font-size: 0.55rem; color: rgba(255,255,255,0.5);
+    font-family: 'Space Mono', monospace;
+    padding: 0 0.3rem;
+  }
+
+  .map-area {
+    width: 100%; flex: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #0a1628;
+    position: relative;
+  }
+
+  /* animated map lines */
+  .map-area::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.15) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .map-car {
+    position: absolute;
+    top: 35%; left: 40%;
+    font-size: 1.6rem;
+    animation: carDrive 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px var(--accent));
+  }
+  @keyframes carDrive {
+    0%,100% { transform: translate(0,0) rotate(-10deg); }
+    25%      { transform: translate(15px,-10px) rotate(-10deg); }
+    50%      { transform: translate(30px,0) rotate(-10deg); }
+    75%      { transform: translate(15px,10px) rotate(-10deg); }
+  }
+
+  .map-pin {
+    position: absolute;
+    font-size: 1rem;
+    animation: pinBounce 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 5px var(--accent2));
+  }
+  .map-pin:nth-child(2) { top: 25%; left: 20%; animation-delay: 0.5s; }
+  .map-pin:nth-child(3) { top: 60%; left: 65%; animation-delay: 1s; }
+  .map-pin:nth-child(4) { top: 20%; left: 70%; animation-delay: 1.5s; }
+  @keyframes pinBounce {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+
+  /* route line on map */
+  .map-route {
+    position: absolute;
+    width: 60%; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    top: 45%; left: 15%;
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--accent);
+    animation: routePulse 2s ease-in-out infinite;
+  }
+  @keyframes routePulse {
+    0%,100% { opacity: 0.8; }
+    50%      { opacity: 0.4; }
+  }
+
+  .phone-pill {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 0.6rem 0.8rem;
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .pill-label { font-size: 0.6rem; color: var(--muted); }
+  .pill-value { font-size: 0.65rem; color: var(--text); font-weight: 500; }
+
+  .pill-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px;
+    padding: 0.3rem 0.8rem;
+    color: #fff; font-size: 0.58rem;
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--glow);
+  }
+
+  .phone-tags {
+    display: flex; gap: 0.4rem; flex-wrap: wrap; width: 100%;
+    justify-content: center;
+  }
+  .phone-tag {
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 8px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.5rem;
+    color: var(--accent2);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── STATS BAND ── */
+  .stats-band {
+    position: relative; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .stats-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(59,130,246,0.04), rgba(6,182,212,0.04));
+  }
+  .stat-item {
+    flex: 1 1 200px;
+    text-align: center;
+    padding: 2.5rem 2rem;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.4s;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:hover { background: rgba(59,130,246,0.06); }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .stat-label { color: var(--muted); font-size: 0.82rem; margin-top: 0.4rem; letter-spacing: 0.05em; }
+
+  /* ── FEATURES ── */
+  #features {
+    padding: 7rem 5%;
+    position: relative; z-index: 2;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    margin-bottom: 4rem;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.4s;
+  }
+  .feature-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .feature-card:hover {
+    border-color: rgba(59,130,246,0.4);
+    box-shadow: 0 0 40px rgba(59,130,246,0.12);
+    transform: translateY(-6px);
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(59,130,246,0.08), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: grid; place-items: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.4rem;
+    box-shadow: 0 0 20px var(--glow);
+  }
+  .feature-title { font-weight: 500; font-size: 1.1rem; margin-bottom: 0.6rem; }
+  .feature-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+
+  /* ── HOW IT WORKS ── */
+  #how {
+    padding: 7rem 5%;
+    background: linear-gradient(180deg, transparent, rgba(59,130,246,0.04), transparent);
+    position: relative; z-index: 2;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    margin-top: 4rem;
+    position: relative;
+  }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 2rem; left: 5%;
+    width: 90%; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+    z-index: 0;
+  }
+
+  .step {
+    text-align: center;
+    position: relative; z-index: 1;
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .step.visible { opacity: 1; transform: translateY(0); }
+  .step:nth-child(2) { transition-delay: 0.15s; }
+  .step:nth-child(3) { transition-delay: 0.3s; }
+  .step:nth-child(4) { transition-delay: 0.45s; }
+
+  .step-num {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: grid; place-items: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    margin: 0 auto 1.2rem;
+    box-shadow: 0 0 30px var(--glow);
+    border: 3px solid var(--bg);
+    position: relative;
+  }
+  .step-title { font-weight: 500; font-size: 1rem; margin-bottom: 0.5rem; }
+  .step-desc { color: var(--muted); font-size: 0.86rem; line-height: 1.6; }
+
+  /* ── RIDES ── */
+  #rides {
+    padding: 7rem 5%;
+    position: relative; z-index: 2;
+  }
+
+  .rides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .ride-card {
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.4s, box-shadow 0.4s;
+    opacity: 0; transform: scale(0.93);
+    transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.4s;
+  }
+  .ride-card.visible { opacity: 1; transform: scale(1); }
+  .ride-card:hover { transform: scale(1.03); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+
+  .ride-img {
+    height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .ride-img-bg {
+    position: absolute; inset: 0;
+    opacity: 0.15;
+  }
+  .ride-body { padding: 1.4rem; }
+  .ride-name { font-weight: 500; font-size: 1rem; margin-bottom: 0.3rem; }
+  .ride-info { color: var(--muted); font-size: 0.82rem; margin-bottom: 1rem; }
+  .ride-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .ride-tag {
+    position: absolute; top: 1rem; right: 1rem;
+    background: rgba(240,192,64,0.15);
+    border: 1px solid rgba(240,192,64,0.4);
+    border-radius: 50px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.68rem;
+    color: var(--gold);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── PROMO BANNER ── */
+  #promo {
+    margin: 0 5% 7rem;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #0d1f3c, #071428);
+    border: 1px solid rgba(59,130,246,0.25);
+    padding: 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 2rem; flex-wrap: wrap;
+    position: relative; overflow: hidden;
+    box-shadow: 0 0 80px rgba(59,130,246,0.1);
+    z-index: 2;
+  }
+  #promo::before {
+    content: '';
+    position: absolute;
+    right: -10%; top: -50%;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.15), transparent 65%);
+  }
+  .promo-text { position: relative; z-index: 1; }
+  .promo-tag {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--gold), #f59e0b);
+    color: #000;
+    padding: 0.25rem 0.9rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+  .promo-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: 0.03em;
+    margin-bottom: 0.8rem;
+  }
+  .promo-desc { color: var(--muted); font-size: 0.9rem; max-width: 440px; line-height: 1.65; }
+  .promo-code {
+    background: rgba(59,130,246,0.12);
+    border: 1px dashed rgba(59,130,246,0.4);
+    border-radius: 12px;
+    padding: 1.4rem 2rem;
+    text-align: center;
+    min-width: 200px;
+    position: relative; z-index: 1;
+  }
+  .promo-code-label { color: var(--muted); font-size: 0.75rem; font-family: 'Space Mono', monospace; margin-bottom: 0.5rem; }
+  .promo-code-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 0.15em;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .promo-pct {
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-top: 0.3rem;
+  }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials {
+    padding: 7rem 5%;
+    position: relative; z-index: 2;
+    overflow: hidden;
+  }
+  .testi-track {
+    display: flex; gap: 1.5rem;
+    animation: scroll 25s linear infinite;
+    width: max-content;
+    margin-top: 4rem;
+  }
+  .testi-track:hover { animation-play-state: paused; }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .testi-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 1.8rem;
+    width: 320px;
+    flex-shrink: 0;
+    transition: border-color 0.3s;
+  }
+  .testi-card:hover { border-color: rgba(59,130,246,0.3); }
+  .stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.8rem; letter-spacing: 0.1em; }
+  .testi-text { color: var(--muted); font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.2rem; }
+  .testi-author { display: flex; align-items: center; gap: 0.8rem; }
+  .testi-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: grid; place-items: center;
+    font-size: 1.1rem;
+  }
+  .testi-name { font-weight: 500; font-size: 0.9rem; }
+  .testi-city { color: var(--muted); font-size: 0.78rem; }
+
+  /* ── APP DOWNLOAD ── */
+  #download {
+    padding: 7rem 5%;
+    text-align: center;
+    position: relative; z-index: 2;
+  }
+  .download-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.1), transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .store-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    margin-top: 2.5rem;
+  }
+  .store-btn {
+    display: flex; align-items: center; gap: 0.8rem;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 0.9rem 1.8rem;
+    cursor: pointer;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    text-align: left;
+    min-width: 160px;
+  }
+  .store-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(59,130,246,0.2);
+  }
+  .store-icon { font-size: 1.8rem; }
+  .store-label { font-size: 0.7rem; color: var(--muted); }
+  .store-name { font-weight: 600; font-size: 0.95rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 3rem 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+    position: relative; z-index: 2;
+  }
+  .footer-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { color: var(--muted); font-size: 0.82rem; }
+
+  /* ── MOBILE NAV ── */
+  .mobile-menu {
+    display: none;
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 80%; max-width: 320px;
+    background: #0c1120;
+    z-index: 200;
+    padding: 5rem 2rem 2rem;
+    flex-direction: column;
+    gap: 2rem;
+    transform: translateX(100%);
+    transition: transform 0.35s ease;
+    border-left: 1px solid rgba(255,255,255,0.08);
+  }
+  .mobile-menu.open { transform: translateX(0); display: flex; }
+  .mobile-menu a { color: var(--text); text-decoration: none; font-size: 1.2rem; font-weight: 500; }
+  .mobile-close {
+    position: absolute; top: 1.4rem; right: 1.4rem;
+    background: none; border: none;
+    color: var(--text); font-size: 1.5rem; cursor: pointer;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu { display: flex; }
+    .steps::before { display: none; }
+    #promo { padding: 2.5rem; }
+    .hero-title { font-size: clamp(3.5rem, 15vw, 5rem); }
+    .stat-num { font-size: 2.5rem; }
+    .stat-item { padding: 2rem 1rem; }
+  }
+
+  /* scroll fade observer trigger */
+  .fade-on-scroll { opacity: 0; transform: translateY(30px); transition: opacity 0.7s, transform 0.7s; }
+  .fade-on-scroll.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- cursor glow -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">➤</div>
+    ZLYNE
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#rides">Rides</a></li>
+    <li><a href="#promo">Offers</a></li>
+    <li><a href="#download">Download</a></li>
+  </ul>
+  <button class="nav-cta">Book a Ride</button>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#features" onclick="closeMobileMenu()">Features</a>
+  <a href="#how" onclick="closeMobileMenu()">How It Works</a>
+  <a href="#rides" onclick="closeMobileMenu()">Rides</a>
+  <a href="#promo" onclick="closeMobileMenu()">Offers</a>
+  <a href="#download" onclick="closeMobileMenu()">Download</a>
+  <button class="btn-primary" style="margin-top:1rem;">Book a Ride</button>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-glow"></div>
+
+  <div class="badge">
+    <span class="badge-dot"></span>
+    NOW AVAILABLE IN 50+ CITIES
+  </div>
+
+  <h1 class="hero-title">
+    <span>RIDE IN</span>
+    <span class="accent-line">LUXURY</span>
+    <span>ARRIVE IN</span>
+    <span>STYLE</span>
+  </h1>
+
+  <p class="hero-sub">
+    ZLYNE connects you with premium drivers and executive vehicles. Your journey, elevated to an art form.
+  </p>
+
+  <div class="hero-btns">
+    <button class="btn-primary">Download App Free</button>
+    <button class="btn-outline">Watch How It Works</button>
+  </div>
+
+  <!-- Phone Mockup -->
+  <div class="phone-mockup">
+    <div class="phone-frame">
+      <div class="phone-inner">
+        <div class="phone-statusbar">
+          <span>9:41</span>
+          <span>5G+ ▋▌▍</span>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);align-self:flex-start;padding-left:0.2rem;margin-top:0.3rem;">Premium Hailing</div>
+        <div class="map-area">
+          <!-- pins -->
+          <div class="map-pin" style="top:25%;left:20%;">📍</div>
+          <div class="map-pin" style="top:60%;left:65%;">📍</div>
+          <div class="map-pin" style="top:20%;left:70%;">📍</div>
+          <!-- route -->
+          <div class="map-route"></div>
+          <!-- car -->
+          <div class="map-car">🚘</div>
+        </div>
+        <div class="phone-pill">
+          <div>
+            <div class="pill-label">DESTINATION</div>
+            <div class="pill-value">Downtown Plaza</div>
+          </div>
+          <button class="pill-btn">CONFIRM</button>
+        </div>
+        <div class="phone-tags">
+          <div class="phone-tag">Economy</div>
+          <div class="phone-tag">Premium</div>
+          <div class="phone-tag">Executive</div>
+          <div class="phone-tag">SUV</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-band">
+  <div class="stat-item">
+    <div class="stat-num">50+</div>
+    <div class="stat-label">Cities Covered</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">2M+</div>
+    <div class="stat-label">Happy Riders</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">98%</div>
+    <div class="stat-label">On-Time Rate</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4.9★</div>
+    <div class="stat-label">Average Rating</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">WHY ZLYNE</div>
+  <h2 class="section-title">BUILT FOR THE<br>DISCERNING RIDER</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Instant Matching</div>
+      <div class="feature-desc">Our AI pairs you with the nearest premium driver in under 90 seconds, every single time.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Safety First</div>
+      <div class="feature-desc">Verified drivers, live trip sharing, and 24/7 emergency support keep you safe always.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <div class="feature-title">Live Tracking</div>
+      <div class="feature-desc">Follow your driver in real-time on a live map. Share your ETA with family effortlessly.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💳</div>
+      <div class="feature-title">Cashless Payments</div>
+      <div class="feature-desc">Cards, wallets, or ZLYNE credits. Pay how you prefer with zero friction.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <div class="feature-title">Scheduled Rides</div>
+      <div class="feature-desc">Book up to 7 days ahead. Never miss a flight or meeting because of a late cab again.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎁</div>
+      <div class="feature-title">Loyalty Rewards</div>
+      <div class="feature-desc">Earn ZLYNE Points every ride. Redeem for free trips, upgrades, and exclusive deals.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-label">THE PROCESS</div>
+  <h2 class="section-title">RIDE IN<br>4 SIMPLE STEPS</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-title">Download ZLYNE</div>
+      <div class="step-desc">Get the app on iOS or Android and create your free account in seconds.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-title">Set Destination</div>
+      <div class="step-desc">Enter your pickup and drop-off. Our smart search knows your city.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-title">Choose Your Ride</div>
+      <div class="step-desc">Pick from Economy, Premium, Executive, or SUV — see price before you book.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-title">Ride & Rate</div>
+      <div class="step-desc">Enjoy the journey. Rate your driver and earn reward points automatically.</div>
+    </div>
+  </div>
+</section>
+
+<!-- RIDES -->
+<section id="rides">
+  <div class="section-label">FLEET</div>
+  <h2 class="section-title">CHOOSE YOUR<br>EXPERIENCE</h2>
+  <div class="rides-grid">
+    <div class="ride-card">
+      <div class="ride-img">
+        <div class="ride-img-bg" style="background:linear-gradient(135deg,#1e3a5f,#0d1a2e);"></div>
+        🚗
+      </div>
+      <div class="ride-body">
+        <div class="ride-name">Economy</div>
+        <div class="ride-info">Comfortable · Up to 4 seats</div>
+        <div class="ride-price">FROM $</div>
+      </div>
+    </div>
+    <div class="ride-card">
+      <div class="ride-tag">POPULAR</div>
+      <div class="ride-img">
+        <div class="ride-img-bg" style="background:linear-gradient(135deg,#1a2a4a,#0a0f20);"></div>
+        🚙
+      </div>
+      <div class="ride-body">
+        <div class="ride-name">Premium</div>
+        <div class="ride-info">Luxury sedans · Up to 4 seats</div>
+        <div class="ride-price">FROM $</div>
+      </div>
+    </div>
+    <div class="ride-card">
+      <div class="ride-tag">EXCLUSIVE</div>
+      <div class="ride-img">
+        <div class="ride-img-bg" style="background:linear-gradient(135deg,#2a1a0a,#150a00);"></div>
+        🏎️
+      </div>
+      <div class="ride-body">
+        <div class="ride-name">Executive</div>
+        <div class="ride-info">Business class · Up to 3 seats</div>
+        <div class="ride-price">FROM $</div>
+      </div>
+    </div>
+    <div class="ride-card">
+      <div class="ride-img">
+        <div class="ride-img-bg" style="background:linear-gradient(135deg,#1a2a1a,#0a150a);"></div>
+        🚐
+      </div>
+      <div class="ride-body">
+        <div class="ride-name">SUV XL</div>
+        <div class="ride-info">Extra space · Up to 7 seats</div>
+        <div class="ride-price">FROM $</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="promo">
+  <div class="promo-text">
+    <div class="promo-tag">LIMITED TIME OFFER</div>
+    <div class="promo-title">YOUR FIRST 3 RIDES<br>ARE ON US</div>
+    <div class="promo-desc">Sign up today and unlock 3 free Premium rides. No strings, no hidden fees — just you and the road.</div>
+    <button class="btn-primary" style="margin-top:2rem;">Claim Offer Now</button>
+  </div>
+  <div class="promo-code">
+    <div class="promo-code-label">USE CODE</div>
+    <div class="promo-code-val">ZLYNE3</div>
+    <div class="promo-pct">Save up to 100% · 3 Free Rides</div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-label">RIDERS SPEAK</div>
+  <h2 class="section-title">LOVED BY<br>MILLIONS</h2>
+  <div style="overflow:hidden;">
+    <div class="testi-track" id="testiTrack">
+      <!-- duplicated for infinite scroll -->
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"ZLYNE is hands down the most premium ride experience I've ever had. Clean car, pro driver, on time."</div><div class="testi-author"><div class="testi-avatar">👨</div><div><div class="testi-name">Ahmed K.</div><div class="testi-city">Dubai</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Booked an executive for a business meeting. Arrived 10 minutes early — client was impressed."</div><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Sara M.</div><div class="testi-city">Karachi</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"The app is beautiful and the drivers are super polite. Best rides I've taken in Lahore."</div><div class="testi-author"><div class="testi-avatar">👨</div><div><div class="testi-name">Hassan R.</div><div class="testi-city">Lahore</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Scheduled a 4am airport pickup weeks in advance. Driver was waiting before I even stepped out."</div><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Nadia T.</div><div class="testi-city">Islamabad</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Finally a ride app that doesn't feel cheap. ZLYNE feels like a proper luxury service."</div><div class="testi-author"><div class="testi-avatar">👨</div><div><div class="testi-name">Omar F.</div><div class="testi-city">Riyadh</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Used ZLYNE for a family trip to the airport. SUV XL was spacious and the driver was amazing."</div><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Zara H.</div><div class="testi-city">Faisalabad</div></div></div></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"ZLYNE is hands down the most premium ride experience I've ever had. Clean car, pro driver, on time."</div><div class="testi-author"><div class="testi-avatar">👨</div><div><div class="testi-name">Ahmed K.</div><div class="testi-city">Dubai</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Booked an executive for a business meeting. Arrived 10 minutes early — client was impressed."</div><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Sara M.</div><div class="testi-city">Karachi</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"The app is beautiful and the drivers are super polite. Best rides I've taken in Lahore."</div><div class="testi-author"><div class="testi-avatar">👨</div><div><div class="testi-name">Hassan R.</div><div class="testi-city">Lahore</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Scheduled a 4am airport pickup weeks in advance. Driver was waiting before I even stepped out."</div><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Nadia T.</div><div class="testi-city">Islamabad</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Finally a ride app that doesn't feel cheap. ZLYNE feels like a proper luxury service."</div><div class="testi-author"><div class="testi-avatar">👨</div><div><div class="testi-name">Omar F.</div><div class="testi-city">Riyadh</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Used ZLYNE for a family trip to the airport. SUV XL was spacious and the driver was amazing."</div><div class="testi-author"><div class="testi-avatar">👩</div><div><div class="testi-name">Zara H.</div><div class="testi-city">Faisalabad</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="download-glow"></div>
+  <div class="section-label">GET STARTED</div>
+  <h2 class="section-title fade-on-scroll" style="max-width:600px;margin:0 auto 1rem;">DOWNLOAD ZLYNE TODAY</h2>
+  <p style="color:var(--muted);max-width:440px;margin:0 auto;line-height:1.7;font-size:0.95rem;">Available on iOS and Android. Your first ride is free — no credit card required to sign up.</p>
+  <div class="store-btns">
+    <div class="store-btn">
+      <div class="store-icon">🍎</div>
+      <div>
+        <div class="store-label">Download on the</div>
+        <div class="store-name">App Store</div>
+      </div>
+    </div>
+    <div class="store-btn">
+      <div class="store-icon">▶</div>
+      <div>
+        <div class="store-label">Get it on</div>
+        <div class="store-name">Google Play</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo" style="font-size:1.4rem;">
+    <div class="logo-icon" style="width:28px;height:28px;font-size:0.8rem;">➤</div>
+    ZLYNE
+  </a>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Careers</a>
+    <a href="#">Safety</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 ZLYNE. All rights reserved.</div>
+</footer>
+
+<script>
+  // cursor glow
+  const glow = document.getElementById('cursorGlow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+
+  // hamburger
+  const ham = document.getElementById('hamburger');
+  const menu = document.getElementById('mobileMenu');
+  const close = document.getElementById('mobileClose');
+  ham.addEventListener('click', () => menu.classList.add('open'));
+  close.addEventListener('click', () => menu.classList.remove('open'));
+  function closeMobileMenu() { menu.classList.remove('open'); }
+
+  // Intersection Observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.feature-card, .step, .ride-card, .fade-on-scroll').forEach(el => observer.observe(el));
+
+  // count-up animation for stats
+  function countUp(el, target, suffix = '') {
+    let start = 0;
+    const duration = 2000;
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(ease * target);
+      el.textContent = current + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const statsObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const nums = entry.target.querySelectorAll('.stat-num');
+        const data = [
+          { val: 50, suffix: '+' },
+          { val: 2,  suffix: 'M+' },
+          { val: 98, suffix: '%' },
+          { val: 4.9, suffix: '★', decimal: true }
+        ];
+        nums.forEach((el, i) => {
+          if (data[i].decimal) {
+            let s = 0;
+            const dur = 2000;
+            const start = performance.now();
+            const step = (t) => {
+              const p = Math.min((t - start) / dur, 1);
+              el.textContent = (p * data[i].val).toFixed(1) + data[i].suffix;
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          } else {
+            countUp(el, data[i].val, data[i].suffix);
+          }
+        });
+        statsObs.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+
+  statsObs.observe(document.querySelector('.stats-band'));
+</script>
+</body>
+</html>
